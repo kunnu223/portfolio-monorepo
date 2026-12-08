@@ -67,34 +67,79 @@ body {
 /* ---------------------------------------------------------------- Read mode */
 
 .read {
-  --r-bg: #f5f1e8;
-  --r-card: #fffdf8;
-  --r-ink: #1b1c24;
-  --r-text: #3f414c;
-  --r-mute: #676a76;
-  --r-line: #e3dccf;
-  --r-chip: #efe9dd;
+  --r-bg: #fbfaf7;
+  --r-card: #ffffff;
+  --r-ink: #161615;
+  --r-text: #3b3a37;
+  --r-mute: #6d6c66;
+  --r-line: #e3e1d9;
+  --r-chip: #f0eee8;
   --r-accent: #d9481c;
   color-scheme: light;
   font-optical-sizing: auto;
+  font-feature-settings: "kern", "liga", "calt";
 }
 html[data-night] .read {
-  --r-bg: #0f1a2e;
-  --r-card: #15233b;
-  --r-ink: #eef2f8;
-  --r-text: #c6cede;
-  --r-mute: #8e99ae;
-  --r-line: #263553;
-  --r-chip: #1d2d4a;
-  --r-accent: #ff8a5c;
+  --r-bg: #121211;
+  --r-card: #1a1a18;
+  --r-ink: #f1f0ea;
+  --r-text: #c3c1b9;
+  --r-mute: #908e86;
+  --r-line: #2b2a27;
+  --r-chip: #1f1f1d;
+  --r-accent: #ff7a45;
   color-scheme: dark;
+}
+.read ::selection {
+  background: var(--r-ink);
+  color: var(--r-bg);
+}
+/* the serif italic phrase inside the big sans headline */
+.read .r-em {
+  font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  /* keeps the taller serif from pushing the two headline lines apart */
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: var(--r-accent);
+  padding-right: 0.03em;
+}
+/* sticky bar: page colour, slightly see-through */
+.read .r-bar {
+  background: color-mix(in srgb, var(--r-bg) 94%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+/* faint drafting grid behind the intro, fading out to the left and bottom */
+.read .r-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--r-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--r-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center top;
+  opacity: 0.7;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 85% 0%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 75% 85% at 85% 0%, #000 0%, transparent 72%);
+  pointer-events: none;
 }
 /* the page colour also shows when a phone over-scrolls */
 html:has(.read) {
-  background: #f5f1e8;
+  background: #fbfaf7;
+  scroll-behavior: smooth;
 }
 html[data-night]:has(.read) {
-  background: #0f1a2e;
+  background: #121211;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.read) {
+    scroll-behavior: auto;
+  }
 }
 /* no page scrollbar: it popped in and out during the mode switch and made the page jump sideways */
 html:has(.read) {
@@ -114,80 +159,59 @@ html[data-night] .read .day-only {
   display: none;
 }
 
-/* desktop side column: stays in view while you scroll, but only when the screen is tall enough to show all of it */
-@media (min-width: 1024px) {
-  .read-aside {
-    align-self: start;
-  }
-}
-@media (min-width: 1024px) and (min-height: 720px) {
-  .read-aside {
-    position: sticky;
-    top: 4rem;
-    height: calc(100svh - 4rem);
-  }
-}
-/* the section list hides on shorter screens so the side column still fits */
-@media (max-height: 899px) {
-  .short-hide {
-    display: none !important;
-  }
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
 @layer components {
   .r-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    height: 2.75rem;
-    padding: 0 1.15rem;
-    border-radius: 999px;
+    gap: 0.45rem;
+    height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: 10px;
     border: 1px solid var(--r-line);
     background: var(--r-card);
     color: var(--r-ink);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
-    transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+    white-space: nowrap;
+    transition: border-color 0.2s, background-color 0.2s, opacity 0.2s;
   }
   .r-btn:hover {
-    border-color: color-mix(in srgb, var(--r-ink) 35%, transparent);
-  }
-  .r-btn:active {
-    transform: scale(0.97);
+    border-color: color-mix(in srgb, var(--r-ink) 45%, transparent);
   }
   .r-btn-primary {
     background: var(--r-ink);
     border-color: var(--r-ink);
     color: var(--r-bg);
     font-weight: 600;
+    padding: 0 1.5rem;
   }
   .r-btn-primary:hover {
     border-color: var(--r-ink);
-    opacity: 0.9;
+    opacity: 0.86;
   }
-}
 
-/* cards ease in as they scroll into view; runs on the compositor, no JavaScript */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .read [data-reveal] {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+  /* small monospace label for a tool */
+  .r-tag {
+    border: 1px solid var(--r-line);
+    border-radius: 6px;
+    background: var(--r-chip);
+    padding: 0.2rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--r-text);
   }
-}
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+
+  /* a thin underline that turns to the accent on hover */
+  .r-underline {
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.04em);
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, var(--r-ink) 25%, transparent);
+    transition: text-decoration-color 0.2s;
+  }
+  .r-underline:hover {
+    text-decoration-color: var(--r-accent);
   }
 }
 

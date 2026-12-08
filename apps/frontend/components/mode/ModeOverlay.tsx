@@ -29,8 +29,8 @@ export default function ModeOverlay() {
 
   const drive = s.to === "drive";
   const copy = COPY[s.to];
-  const bg = s.night ? "#0f1a2e" : drive ? "#9fd3db" : "#f5f1e8";
-  const fg = s.night ? "#eef2f8" : "#1b1c24";
+  const bg = drive ? (s.night ? "#0f1a2e" : "#9fd3db") : s.night ? "#121211" : "#fbfaf7";
+  const fg = s.night ? "#f1f0ea" : "#161615";
   const Icon = drive ? Car : BookOpen;
 
   return (

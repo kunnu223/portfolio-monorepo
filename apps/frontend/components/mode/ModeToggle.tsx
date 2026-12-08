@@ -56,8 +56,8 @@ export function ModeToggle({ current, variant }: { current: Mode; variant: "isla
   const island = variant === "island";
   const box = island
     ? "flex h-10 items-center rounded-full bg-[#0d0d12]/90 p-1 text-ink shadow-lg"
-    : "flex h-10 items-center rounded-full border border-r-line bg-r-card p-1";
-  const seg = "flex h-8 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium transition-colors";
+    : "flex h-10 items-center rounded-lg border border-r-line p-[3px]";
+  const seg = `flex h-8 items-center gap-1.5 px-3 text-[14px] font-medium transition-colors ${island ? "rounded-full" : "rounded-[5px]"}`;
   const on = island ? "bg-ink text-bg" : "bg-r-ink text-r-bg";
   const off = island ? "text-ink/80 hover:bg-white/10 hover:text-ink" : "text-r-text hover:bg-r-chip hover:text-r-ink";
 

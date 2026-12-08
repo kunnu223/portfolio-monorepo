@@ -25,25 +25,26 @@ export function ThemeToggle() {
       onClick={() => writeNight(!night)}
       aria-label={night ? "Switch to day" : "Switch to night"}
       aria-pressed={night}
-      className="grid size-10 shrink-0 place-items-center rounded-full border border-r-line bg-r-card text-r-ink transition-colors hover:bg-r-chip"
+      className="grid size-10 shrink-0 place-items-center rounded-lg text-r-ink transition-colors hover:bg-r-chip"
     >
-      {night ? <Sun className="size-[18px]" strokeWidth={2} /> : <Moon className="size-[18px]" strokeWidth={2} />}
+      {night ? <Sun className="size-[18px]" strokeWidth={1.8} /> : <Moon className="size-[18px]" strokeWidth={1.8} />}
     </button>
   );
 }
 
-export type NavItem = { id: string; label: string; color: string };
+export type NavItem = { id: string; label: string };
 
-/** Section list with the one on screen marked (desktop side column). */
+/** Section links in the header (desktop), with the section on screen marked. */
 export function SectionNav({ items }: { items: NavItem[] }) {
-  const [active, setActive] = useState(items[0]?.id);
+  const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     const seen = new Map<string, boolean>();
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
         const first = items.find((it) => seen.get(it.id));
-        if (first) setActive(first.id);
+        // above the first section (the intro) nothing is marked
+        setActive((prev) => (first ? first.id : window.scrollY < 300 ? null : prev));
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );
@@ -56,7 +57,7 @@ export function SectionNav({ items }: { items: NavItem[] }) {
 
   return (
     <nav aria-label="Sections">
-      <ul className="space-y-0.5">
+      <ul className="flex items-center gap-6">
         {items.map((it) => {
           const on = it.id === active;
           return (
@@ -64,16 +65,13 @@ export function SectionNav({ items }: { items: NavItem[] }) {
               <a
                 href={`#${it.id}`}
                 aria-current={on ? "true" : undefined}
-                className={`group flex items-center gap-3 py-1 text-[14px] font-semibold transition-colors ${
-                  on ? "text-r-ink" : "text-r-mute hover:text-r-ink"
-                }`}
+                className={`relative block py-2 text-[15px] font-medium transition-colors ${on ? "text-r-ink" : "text-r-mute hover:text-r-ink"}`}
               >
+                {it.label}
                 <span
                   aria-hidden
-                  className={`h-[3px] rounded-full transition-all duration-300 ${on ? "w-12" : "w-6 bg-r-line group-hover:w-9"}`}
-                  style={on ? { background: it.color } : undefined}
+                  className={`absolute inset-x-0 bottom-0.5 h-[1.5px] origin-left bg-r-accent transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`}
                 />
-                {it.label}
               </a>
             </li>
           );
@@ -99,10 +97,10 @@ export function CopyEmail({ email }: { email: string }) {
             window.location.href = `mailto:${email}`;
           });
       }}
-      className="inline-flex h-11 items-center gap-2 rounded-full bg-r-bg px-5 text-[15px] font-semibold text-r-ink transition-transform active:scale-[0.97]"
+      className="r-btn w-full justify-center sm:w-auto"
       aria-live="polite"
     >
-      {copied ? <Check className="size-4" strokeWidth={2.4} /> : <Copy className="size-4" strokeWidth={2} />}
+      {copied ? <Check className="size-4" strokeWidth={2} /> : <Copy className="size-4" strokeWidth={1.8} />}
       {copied ? "Copied" : "Copy email"}
     </button>
   );
