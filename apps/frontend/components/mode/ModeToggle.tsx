@@ -55,11 +55,14 @@ const MODES: { id: Mode; label: string; Icon: typeof Car }[] = [
 export function ModeToggle({ current, variant }: { current: Mode; variant: "island" | "paper" }) {
   const island = variant === "island";
   const box = island
-    ? "flex h-10 items-center rounded-full bg-[#0d0d12]/90 p-1 text-ink shadow-lg"
+    ? "flex h-10 items-center gap-1 rounded-full bg-[#0d0d12]/90 p-1 text-ink shadow-lg"
     : "flex h-10 items-center rounded-lg border border-r-line p-[3px]";
   const seg = `flex h-8 items-center gap-1.5 px-3 text-[14px] font-medium transition-colors ${island ? "rounded-full" : "rounded-[5px]"}`;
   const on = island ? "bg-ink text-bg" : "bg-r-ink text-r-bg";
-  const off = island ? "text-ink/80 hover:bg-white/10 hover:text-ink" : "text-r-text hover:bg-r-chip hover:text-r-ink";
+  // over the island the other mode gets an outline, so Read is easy to spot
+  const off = island
+    ? "text-white ring-1 ring-inset ring-white/45 hover:bg-white hover:text-bg"
+    : "text-r-text hover:bg-r-chip hover:text-r-ink";
 
   return (
     <nav aria-label="View mode" className={box}>

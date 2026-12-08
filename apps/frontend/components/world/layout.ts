@@ -140,16 +140,20 @@ export function distToSegment(p: V2, a: V2, b: V2) {
 
 // ---------- career milestones ----------
 /** role = index into `experience` in lib/content (newest first) */
+/** `flagDx` moves the flag stone along the road, so it never stands on the road down from the start */
 export const milestones = [
-  { at: S(-7.5, -15), sx: -7.5, year: "2023", label: "Infogram", sub: "React intern", role: 2, color: "#8a7cff" },
-  { at: S(0, -15), sx: 0, year: "2024", label: "Knovator", sub: "MERN developer", role: 1, color: "#fa5785" },
-  { at: S(7.5, -15), sx: 7.5, year: "2026", label: "AI-agents startup", sub: "Full stack · now", role: 0, color: "#ff6a3d" },
+  { at: S(-6.5, -15), sx: -6.5, flagDx: 0, year: "2023", label: "Infogram", sub: "React developer", role: 2, color: "#8a7cff" },
+  { at: S(0, -15), sx: 0, flagDx: 2.7, year: "2024", label: "Knovator", sub: "MERN developer", role: 1, color: "#fa5785" },
+  { at: S(6.5, -15), sx: 6.5, flagDx: 0, year: "2026", label: "AI-agents startup", sub: "Full stack · now", role: 0, color: "#ff6a3d" },
 ];
 /** the part of Career Road that counts as the Experience zone (keeps clear of the pads at both ends) */
 export const CAREER_ZONE_A = S(-8.6, -15);
 export const CAREER_ZONE_B = S(8.6, -15);
 /** milestone stones stand on the screen-upper side of the road */
-export const milestoneStone = (m: { at: V2 }): V2 => ({ x: m.at.x + UP.x * 2.7, z: m.at.z + UP.z * 2.7 });
+export const milestoneStone = (m: { at: V2; flagDx: number }): V2 => ({
+  x: m.at.x + UP.x * 2.7 + RIGHT.x * m.flagDx,
+  z: m.at.z + UP.z * 2.7 + RIGHT.z * m.flagDx,
+});
 
 // ---------- crates in the toolbox (pushable) ----------
 export const CRATE = 1;

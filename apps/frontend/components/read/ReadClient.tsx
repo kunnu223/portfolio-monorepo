@@ -17,6 +17,29 @@ export function ReadReady() {
   return null;
 }
 
+/**
+ * Eased scrolling for mouse wheels and for the section links. Phones keep their own
+ * touch scrolling, and it stays off when the visitor asked for less motion.
+ */
+export function SmoothScroll() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    let stop = () => {};
+    let alive = true;
+    void import("lenis").then(({ default: Lenis }) => {
+      if (!alive) return;
+      const lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: { duration: 1.1 } });
+      stop = () => lenis.destroy();
+    });
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, []);
+  return null;
+}
+
 export function ThemeToggle() {
   const night = useSyncExternalStore(subscribeNight, isNight, () => false);
   return (

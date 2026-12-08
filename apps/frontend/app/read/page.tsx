@@ -3,7 +3,7 @@ import ReadMode from "@/components/read/ReadMode";
 import { site } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: `${site.name} · Work, experience and stack`,
+  title: `${site.name} · Portfolio: work, projects and experience`,
   alternates: { canonical: "/read" },
 };
 

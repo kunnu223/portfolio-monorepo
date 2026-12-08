@@ -2,10 +2,10 @@ import Image from "next/image";
 import { Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { about, experience, hero, sideProjects, site, stack, work } from "@/lib/content";
+import { about, experience, featured, hero, projects, site, stack, work } from "@/lib/content";
 import { ModeLink, ModeToggle } from "@/components/mode/ModeToggle";
 import { NIGHT_SCRIPT } from "@/components/mode/night";
-import { CopyEmail, LocalTime, ReadReady, SectionNav, ThemeToggle, type NavItem } from "./ReadClient";
+import { CopyEmail, LocalTime, ReadReady, SectionNav, SmoothScroll, ThemeToggle, type NavItem } from "./ReadClient";
 
 /**
  * Read mode: the whole portfolio on one page. Big sans headings, monospace for the
@@ -77,28 +77,10 @@ function Tags({ items }: { items: string[] }) {
   );
 }
 
-/** the path a request takes through the system, as a row of steps */
-function Flow({ steps }: { steps: string[] }) {
-  return (
-    <ol className="flex flex-wrap items-center gap-x-2 gap-y-2" aria-label="Flow">
-      {steps.map((s, i) => (
-        <li key={s} className="flex items-center gap-2 font-mono">
-          {i > 0 && (
-            <span aria-hidden className="text-[13px] text-r-accent">
-              →
-            </span>
-          )}
-          <span className="rounded-md border border-r-line bg-r-card px-2.5 py-1.5 text-[12.5px] leading-none text-r-ink">{s}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 function DriveFigure() {
   return (
     <ModeLink to="drive" className="group block">
-      <span className="relative block aspect-[16/10] overflow-hidden rounded-xl border border-r-line bg-[#9fd3db]">
+      <span className="relative block aspect-[16/10] overflow-hidden rounded-xl border border-[color:var(--r-line)] bg-[#9fd3db]">
         <Image
           src="/island-day.webp"
           alt=""
@@ -168,6 +150,7 @@ export default function ReadMode() {
     <div className={`read ${serif.variable} min-h-svh bg-r-bg text-r-text`}>
       <script dangerouslySetInnerHTML={{ __html: NIGHT_SCRIPT }} />
       <ReadReady />
+      <SmoothScroll />
       <a
         href="#about"
         className="sr-only z-50 rounded-md bg-r-ink px-4 py-2 text-r-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-2"
@@ -275,64 +258,92 @@ export default function ReadMode() {
             </div>
           </Section>
 
-          <Section id="work" title="Selected work" note="Four things I built that are live and used.">
-            <ol>
-              {work.map((w) => (
-                <li
-                  key={w.index}
-                  className="border-t border-r-line py-10 first:border-t-0 first:pt-0 lg:grid lg:grid-cols-12 lg:gap-x-16 lg:py-16"
-                >
-                  <div className="lg:col-span-5">
-                    <p className="flex items-baseline gap-3 font-mono text-[13px] text-r-mute">
-                      <span className="text-r-accent">{w.index}</span>
-                      <span>
-                        {w.kind} · {w.year}
-                      </span>
-                    </p>
-                    <h3 className="mt-3 text-balance text-[clamp(1.75rem,3.2vw,2.6rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-r-ink">
-                      {w.title}
-                    </h3>
-                    <p className="mt-4 max-w-[46ch] text-[17.5px] leading-[1.6]">{w.problem}</p>
-                  </div>
-                  <div className="mt-7 lg:col-span-7 lg:mt-1">
-                    <h4 className={`${LABEL} mb-4`}>What I built</h4>
-                    <Points items={w.built} />
-                    <h4 className={`${LABEL} mb-3 mt-8`}>How it runs</h4>
-                    <Flow steps={w.flow} />
-                    <div className="mt-6">
-                      <Tags items={w.stack} />
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <Section id="work" title="Selected work" note="My own projects first, then four things I built at work.">
+            <div>
+              <h3 className={LABEL}>Built on my own</h3>
 
-            <div className="border-t border-r-line pt-10 lg:pt-14">
-              <h3 className={LABEL}>Side projects</h3>
-              <ul className="mt-6 grid gap-x-16 gap-y-10 md:grid-cols-2">
-                {sideProjects.map((p) => (
-                  <li key={p.title}>
-                    <h4 className="text-[23px] font-semibold leading-[1.2] tracking-[-0.025em] text-r-ink">
-                      {p.url ? (
-                        <a href={p.url} target="_blank" rel="noreferrer" className="r-underline">
-                          {p.title}
-                          <ArrowUpRight aria-hidden className="ml-1 inline size-[18px] align-[-1px] text-r-mute" strokeWidth={1.8} />
-                        </a>
-                      ) : (
-                        p.title
-                      )}
-                    </h4>
-                    <p className="mt-3 max-w-[58ch] text-[16.5px] leading-[1.6]">{p.note}</p>
-                    <div className="mt-4">
-                      <Tags items={p.stack.split(" · ")} />
-                    </div>
+              <div className="mt-6 rounded-xl border border-[color:var(--r-line)] bg-r-card p-6 sm:p-8 lg:grid lg:grid-cols-12 lg:gap-x-16 lg:p-10">
+                <div className="lg:col-span-5">
+                  <p className="r-tag inline-flex items-center gap-1.5">
+                    <span aria-hidden className="size-1.5 rounded-full bg-[#22a35a]" />
+                    {featured.tag}
+                  </p>
+                  <h4 className="mt-4 text-[clamp(2.25rem,4.4vw,3.5rem)] font-semibold leading-[1] tracking-[-0.045em] text-r-ink">
+                    {featured.title}
+                  </h4>
+                </div>
+                <div className="mt-5 lg:col-span-7 lg:mt-1">
+                  <p className="max-w-[60ch] text-[17.5px] leading-[1.6] text-r-ink">{featured.note}</p>
+                  <div className="mt-6 flex flex-wrap gap-2.5">
+                    {featured.links.map((l, i) => (
+                      <a
+                        key={l.href}
+                        href={l.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`r-btn flex-1 justify-center sm:flex-none ${i === 0 ? "r-btn-primary" : ""}`}
+                      >
+                        {l.label}
+                        <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.8} />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3 lg:mt-14">
+                {projects.map((p) => (
+                  <li key={p.title} className="flex flex-col">
+                    <p className="font-mono text-[13px] text-r-mute">{p.tag}</p>
+                    <h4 className="mt-2 text-[23px] font-semibold leading-[1.2] tracking-[-0.025em] text-r-ink">{p.title}</h4>
+                    <p className="mt-3 text-[16.5px] leading-[1.6]">{p.note}</p>
+                    {(p.links.length > 0 || p.status) && (
+                      <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15.5px] font-medium text-r-ink">
+                        {p.links.map((l) => (
+                          <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="r-underline">
+                            {l.label}
+                            <ArrowUpRight aria-hidden className="ml-0.5 inline size-4 align-[-2px] text-r-mute" strokeWidth={1.8} />
+                          </a>
+                        ))}
+                        {p.status && <span className="font-mono text-[13px] font-normal text-r-mute">{p.status}</span>}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>
             </div>
+
+            <div className="mt-14 border-t border-r-line pt-10 lg:mt-20 lg:pt-14">
+              <p className={`${LABEL} mb-8 lg:mb-10`}>Built at work</p>
+              <ol>
+                {work.map((w) => (
+                  <li
+                    key={w.index}
+                    className="border-t border-r-line py-10 first:border-t-0 first:pt-0 lg:grid lg:grid-cols-12 lg:gap-x-16 lg:py-16"
+                  >
+                    <div className="lg:col-span-5">
+                      <p className="flex items-baseline gap-3 font-mono text-[13px] text-r-mute">
+                        <span className="text-r-accent">{w.index}</span>
+                        <span>
+                          {w.kind} · {w.year}
+                        </span>
+                      </p>
+                      <h3 className="mt-3 text-balance text-[clamp(1.75rem,3.2vw,2.6rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-r-ink">
+                        {w.title}
+                      </h3>
+                      <p className="mt-4 max-w-[46ch] text-[17.5px] leading-[1.6]">{w.problem}</p>
+                    </div>
+                    <div className="mt-7 lg:col-span-7 lg:mt-1">
+                      <h4 className={`${LABEL} mb-4`}>What it solved</h4>
+                      <Points items={w.solved} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </Section>
 
-          <Section id="experience" title="Experience" note="2.5 years full-time, plus a 6-month internship.">
+          <Section id="experience" title="Experience" note={about.experienceNote}>
             <ol>
               {experience.map((r, i) => (
                 <li

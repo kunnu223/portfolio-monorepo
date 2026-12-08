@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, t
 import { AnimatePresence, motion } from "framer-motion";
 import { signalReady } from "@/components/mode/mode";
 import { ModeLink, ModeToggle } from "@/components/mode/ModeToggle";
-import { about, experience, hero, site, stack, work } from "@/lib/content";
+import { about, experience, featured, hero, site, stack, work } from "@/lib/content";
 import { LABEL_SUB, TOUR, milestones, placeById, places, type V2, type ZoneId } from "./layout";
 import { driveTo, jumpTo, stopAuto } from "./physics";
 import { game, getServerSnapshot, getSnapshot, labelEls, setNight, subscribe } from "./state";
@@ -77,7 +77,15 @@ function StartPanel() {
     <>
       <Kicker>{hero.kicker}</Kicker>
       <h2 className="mt-4 font-display text-[2.15rem] font-bold leading-[1.04] tracking-[-0.03em]">
-        I build <span className="text-[#ff8a5c]">AI agents</span> that ship to production.
+        {hero.lines.flat().map((seg) =>
+          "em" in seg && seg.em ? (
+            <span key={seg.t} className="text-[#ff8a5c]">
+              {seg.t}
+            </span>
+          ) : (
+            <span key={seg.t}>{seg.t} </span>
+          ),
+        )}
       </h2>
       <p className="mt-4 text-[15.5px] leading-relaxed text-ink/85">{hero.intro}</p>
       <div className="mt-5 grid grid-cols-3 gap-2">
@@ -88,6 +96,20 @@ function StartPanel() {
           </div>
         ))}
       </div>
+      <a
+        href={featured.links[0].href}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-3 transition-colors hover:border-white/30"
+      >
+        <span className="min-w-0">
+          <span className="block text-[14.5px] font-semibold">{featured.title}</span>
+          <span className="block text-[12.5px] text-ink/70">{featured.tag}</span>
+        </span>
+        <span aria-hidden className="text-ink/70">
+          ↗
+        </span>
+      </a>
     </>
   );
 }
@@ -102,14 +124,13 @@ function WorkPanel({ i, accent }: { i: number; accent: string }) {
       <h2 className="mt-4 font-display text-[1.85rem] font-bold leading-[1.08] tracking-[-0.025em]">{w.title}</h2>
       <p className="mt-4 text-[15.5px] leading-relaxed text-ink/85">{w.problem}</p>
       <ul className="mt-5 space-y-3">
-        {w.built.map((b) => (
+        {w.solved.map((b) => (
           <li key={b} className="flex gap-3 text-[15px] leading-snug text-ink/90">
             <span className="mt-[0.45em] size-1.5 shrink-0 rounded-full" style={{ background: accent }} />
             <span>{b}</span>
           </li>
         ))}
       </ul>
-      <Chips items={w.stack} />
     </>
   );
 }
@@ -327,7 +348,7 @@ function TourFooter({ zone, visited, compact }: { zone: ZoneId; visited: ZoneId[
 
 // ---------------------------------------------------------------- floating labels
 
-type LabelDef = { key: string; id: ZoneId; name: string; sub: string; accent: string; point?: V2 };
+type LabelDef = { key: string; id: ZoneId; name: string; sub: string; accent: string; point?: V2; step?: number; short?: string };
 
 const LABELS: LabelDef[] = [
   ...places.map((p) => ({
@@ -344,16 +365,20 @@ const LABELS: LabelDef[] = [
     sub: m.sub,
     accent: m.color,
     point: m.at,
+    step: i,
+    short: m.year,
   })),
 ];
 
 /** Name tags over each place. The 3D scene moves them every frame; a click drives there. */
-function Labels({ visited, driving }: { visited: ZoneId[]; driving: ZoneId | null }) {
+function Labels({ visited, driving, careerStep }: { visited: ZoneId[]; driving: ZoneId | null; careerStep: number }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
       {LABELS.map((l) => {
         const seen = !l.point && visited.includes(l.id);
         const going = !l.point && driving === l.id;
+        // on Career Road only the job next to the robot gets a full tag; the others show just the year
+        const small = l.step !== undefined && l.step !== careerStep;
         return (
           <button
             key={l.key}
@@ -367,26 +392,33 @@ function Labels({ visited, driving }: { visited: ZoneId[]; driving: ZoneId | nul
             }}
             onClick={() => driveTo(l.id, l.point)}
             aria-label={`Drive to ${l.name}, ${l.sub}`}
-            className="pointer-events-auto invisible absolute left-0 top-0 touch-manipulation opacity-0 transition-[opacity,visibility] duration-200 will-change-transform"
+            className={`pointer-events-auto invisible absolute left-0 top-0 touch-manipulation opacity-0 transition-[opacity,visibility] duration-200 will-change-transform ${
+              l.step !== undefined && !small ? "z-10" : ""
+            }`}
           >
             <span
-              className={`flex items-center gap-2 rounded-full bg-white/95 py-1.5 pl-2.5 pr-3.5 text-left shadow-[0_6px_18px_rgba(10,20,30,0.22)] ring-1 transition-transform hover:scale-105 ${
-                going ? "ring-2" : "ring-black/5"
+              className={`flex items-center gap-2.5 rounded-[10px] bg-[#0d0d12] py-2 pl-3 pr-3.5 text-left text-white shadow-[0_8px_22px_rgba(6,10,18,0.38)] ring-1 transition-transform duration-200 hover:scale-[1.04] ${
+                going ? "ring-2 ring-white" : "ring-white/15"
               }`}
-              style={going ? { boxShadow: `0 0 0 3px ${l.accent}` } : undefined}
             >
-              <span className="size-2.5 shrink-0 rounded-full" style={{ background: l.accent }} />
-              <span className="leading-tight">
-                <span className="block whitespace-nowrap text-[14px] font-semibold text-[#1b1b22]">{l.name}</span>
-                <span className="block whitespace-nowrap text-[11.5px] text-[#4d4c56]">{going ? "Driving there…" : l.sub}</span>
-              </span>
+              <span className="size-2 shrink-0 rounded-full" style={{ background: l.accent }} />
+              {small ? (
+                <span className="whitespace-nowrap text-[13.5px] font-semibold leading-tight">{l.short}</span>
+              ) : (
+                <span className="leading-tight">
+                  <span className="block whitespace-nowrap text-[13.5px] font-semibold tracking-[-0.01em]">{l.name}</span>
+                  <span className="mt-0.5 block whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[0.07em] text-white/60">
+                    {going ? "Driving there" : l.sub}
+                  </span>
+                </span>
+              )}
               {seen && (
-                <span aria-label="visited" className="text-[13px] font-bold text-[#15803d]">
+                <span aria-label="visited" className="text-[12px] font-semibold text-white/60">
                   ✓
                 </span>
               )}
             </span>
-            <span aria-hidden className="mx-auto block size-0 border-x-[6px] border-t-[7px] border-x-transparent border-t-white/95" />
+            <span aria-hidden className="mx-auto block size-0 border-x-[6px] border-t-[7px] border-x-transparent border-t-[#0d0d12]" />
           </button>
         );
       })}
@@ -449,7 +481,7 @@ function Joystick({ raised }: { raised: boolean }) {
 
 function Key({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-grid min-w-6 place-items-center rounded-md border border-black/15 bg-white px-1.5 py-0.5 font-mono text-[11.5px] text-[#23232b] shadow-[0_2px_0_rgba(0,0,0,0.15)]">
+    <kbd className="inline-grid min-w-6 place-items-center rounded-md border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[11.5px] text-white">
       {children}
     </kbd>
   );
@@ -496,35 +528,32 @@ function Welcome({ touch, onClose }: { touch: boolean; onClose: (tour: boolean) 
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
 
-  const steps: { n: string; color: string; body: ReactNode }[] = [
+  const steps: { n: string; body: ReactNode }[] = [
     {
-      n: "1",
-      color: "#ff6a3d",
+      n: "01",
       body: touch ? (
         <>
-          <b className="font-semibold">Drive</b> with the stick at the bottom left.
+          <b className="font-semibold text-white">Drive</b> with the stick at the bottom left.
         </>
       ) : (
         <>
-          <b className="font-semibold">Drive</b> with <Key>W</Key> <Key>A</Key> <Key>S</Key> <Key>D</Key> or the arrow keys.
+          <b className="font-semibold text-white">Drive</b> with <Key>W</Key> <Key>A</Key> <Key>S</Key> <Key>D</Key> or the arrow keys.
         </>
       ),
     },
     {
-      n: "2",
-      color: "#8a7cff",
+      n: "02",
       body: (
         <>
-          <b className="font-semibold">{touch ? "Tap" : "Click"} a name tag</b> over a place, and the robot drives there by itself.
+          <b className="font-semibold text-white">{touch ? "Tap" : "Click"} a name tag</b> over a place, and the robot drives there by itself.
         </>
       ),
     },
     {
-      n: "3",
-      color: "#38c9b4",
+      n: "03",
       body: (
         <>
-          <b className="font-semibold">Stop on a glowing ring</b> to read about that place.
+          <b className="font-semibold text-white">Stop on a glowing ring</b> to read about that place.
         </>
       ),
     },
@@ -536,7 +565,7 @@ function Welcome({ touch, onClose }: { touch: boolean; onClose: (tour: boolean) 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
-      className="fixed inset-0 z-40 grid place-items-center bg-[#0b1420]/50 p-3"
+      className="fixed inset-0 z-40 grid place-items-center bg-[#0b1420]/55 p-3"
       onClick={(e) => e.target === e.currentTarget && onClose(false)}
     >
       <motion.div
@@ -546,27 +575,22 @@ function Welcome({ touch, onClose }: { touch: boolean; onClose: (tour: boolean) 
         initial={{ opacity: 0, y: 24, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease } }}
         exit={{ opacity: 0, y: 12 }}
-        className="w-full max-w-[440px] rounded-3xl bg-[#fbf8f2] p-6 text-[#1b1b22] shadow-2xl sm:p-8"
+        className="w-full max-w-[440px] rounded-3xl border border-white/12 bg-[#0d0d12] p-6 text-ink shadow-2xl sm:p-8"
       >
-        <div className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[#62606b]">
+        <div className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-ink/60">
           Hi, I&apos;m {site.name.split(" ")[0]} · full-stack engineer
         </div>
-        <h2 id="welcome-title" className="mt-3 font-display text-[2.2rem] font-bold leading-[1.04] tracking-[-0.03em]">
-          Welcome to my <span className="text-[#e0532a]">island</span>
+        <h2 id="welcome-title" className="mt-3 font-display text-[2.2rem] font-bold leading-[1.04] tracking-[-0.03em] text-white">
+          Welcome to my island
         </h2>
-        <p className="mt-3 text-[15.5px] leading-relaxed text-[#3d3c45]">
+        <p className="mt-3 text-[15.5px] leading-relaxed text-ink/75">
           This is my portfolio as a tiny world. Each place on it is one part of my work.
         </p>
-        <ol className="mt-5 space-y-3">
+        <ol className="mt-6 divide-y divide-white/10 border-y border-white/10">
           {steps.map((s) => (
-            <li key={s.n} className="flex items-start gap-3 text-[15px] leading-snug text-[#2a2a31]">
-              <span
-                className="grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold text-white"
-                style={{ background: s.color }}
-              >
-                {s.n}
-              </span>
-              <span className="pt-0.5">{s.body}</span>
+            <li key={s.n} className="flex items-baseline gap-4 py-3 text-[15px] leading-snug text-ink/85">
+              <span className="shrink-0 font-mono text-[12px] text-ink/45">{s.n}</span>
+              <span>{s.body}</span>
             </li>
           ))}
         </ol>
@@ -575,21 +599,21 @@ function Welcome({ touch, onClose }: { touch: boolean; onClose: (tour: boolean) 
             ref={close}
             type="button"
             onClick={() => onClose(true)}
-            className="flex-1 rounded-full bg-[#1b1b22] px-5 py-3.5 text-[15px] font-semibold text-white transition-transform active:scale-[0.98]"
+            className="flex-1 rounded-full bg-white px-5 py-3.5 text-[15px] font-semibold text-[#0d0d12] transition-transform active:scale-[0.98]"
           >
             Start the tour →
           </button>
           <button
             type="button"
             onClick={() => onClose(false)}
-            className="flex-1 rounded-full border border-[#1b1b22]/20 px-5 py-3.5 text-[15px] font-medium transition-colors hover:bg-black/5"
+            className="flex-1 rounded-full border border-white/20 px-5 py-3.5 text-[15px] font-medium transition-colors hover:bg-white/[0.07]"
           >
             Explore on my own
           </button>
         </div>
-        <p className="mt-5 text-center text-[13.5px] text-[#5d5c66]">
+        <p className="mt-5 text-center text-[13.5px] text-ink/60">
           Prefer a normal page?{" "}
-          <ModeLink to="read" className="font-medium text-[#1b1b22] underline underline-offset-4">
+          <ModeLink to="read" className="font-medium text-white underline underline-offset-4">
             Read mode
           </ModeLink>
           {!touch && (
@@ -668,6 +692,11 @@ export default function Hud() {
 
   const jump = (id: ZoneId) => {
     setMenu(false);
+    if (!game.reducedMotion) {
+      // the camera glides over to the place
+      jumpTo(id);
+      return;
+    }
     setFade(true);
     setTimeout(() => {
       jumpTo(id);
@@ -710,7 +739,7 @@ export default function Hud() {
         )}
       </AnimatePresence>
 
-      <Labels visited={snap.visited} driving={snap.auto} />
+      <Labels visited={snap.visited} driving={snap.auto} careerStep={snap.careerStep} />
 
       {/* fade for jumps from the Places menu */}
       <div
@@ -809,12 +838,9 @@ export default function Hud() {
           </div>
           <a
             href={`mailto:${site.email}`}
-            className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-[14px] font-medium text-bg shadow-lg lg:flex"
+            className={`hidden h-10 items-center gap-2 px-4 text-[14px] font-medium transition-colors hover:bg-[#0d0d12] lg:flex ${bar}`}
           >
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-ok opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-ok" />
-            </span>
+            <span aria-hidden className="size-2 rounded-full bg-ok" />
             Let&apos;s talk
           </a>
         </nav>
@@ -932,8 +958,8 @@ export default function Hud() {
       {/* keyboard hints (desktop) */}
       {!touch && snap.ready && !showWelcome && (
         <div
-          className={`pointer-events-none fixed bottom-5 left-5 z-20 hidden flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white/92 px-4 py-3 text-[12.5px] text-[#23232b] shadow-lg transition-opacity duration-700 xl:flex ${
-            snap.moved ? "opacity-80" : "opacity-100"
+          className={`pointer-events-none fixed bottom-5 left-5 z-20 hidden flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-[#0d0d12]/90 px-4 py-3 text-[12.5px] text-ink/85 shadow-lg transition-opacity duration-700 xl:flex ${
+            snap.moved ? "opacity-75" : "opacity-100"
           }`}
         >
           <span className="flex items-center gap-1">

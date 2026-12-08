@@ -10,7 +10,19 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz"] });
 
 const title = `${site.name} · Full-stack engineer building AI agents`;
-const description = `${site.name}, full-stack engineer in ${site.location} (Node.js, TypeScript, React). I build production AI agents and LLM features, and reliable payment and integration back ends.`;
+const description = `${site.name} is a full-stack engineer in ${site.location}. Portfolio of ${site.name}: AI agents live in production, payment and restaurant systems, and Candor, his own app on Google Play.`;
+// the searches this page should answer; the name comes first in each
+const keywords = [
+  site.name,
+  `${site.name} portfolio`,
+  `${site.name} developer`,
+  `${site.name} full-stack engineer`,
+  `${site.name} software engineer`,
+  `${site.name} ${site.location.split(",")[0]}`,
+  `${site.name} AI agents`,
+  `${site.name} Candor app`,
+  "kunnu223",
+];
 
 // Tells search engines which Kunal Kumawat this is: one person, this site, these profiles.
 const [city, country] = site.location.split(", ");
@@ -23,13 +35,14 @@ const person = {
     "@type": "Person",
     "@id": `${site.url}/#kunal`,
     name: site.name,
+    alternateName: "kunnu223",
     url: site.url,
     jobTitle: experience[0].title,
     description,
     ...(site.photo ? { image: `${site.url}${site.photo}` } : {}),
     address: { "@type": "PostalAddress", addressLocality: city, addressCountry: country },
     sameAs: [site.linkedin, site.github],
-    knowsAbout: ["AI agents", "LLM features", "Node.js", "TypeScript", "React", "Next.js", "NestJS"],
+    knowsAbout: ["AI agents", "LLM features", "Node.js", "JavaScript", "TypeScript", "React", "Next.js", "NestJS"],
     alumniOf: { "@type": "CollegeOrUniversity", name: "Sagar Group of Institutions, Bhopal" },
   },
 };
@@ -38,6 +51,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title,
   description,
+  keywords,
   applicationName: site.name,
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
