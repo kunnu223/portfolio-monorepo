@@ -13,7 +13,7 @@ export const site = {
   timeZone: "Asia/Kolkata",
   email: "kunalkumawat223@gmail.com",
   github: "https://github.com/kunnu223",
-  linkedin: "https://www.linkedin.com/in/kunal-kumawat-7b99061ba/",
+  linkedin: "https://www.linkedin.com/in/kunalkumawat-dev/",
   /** The current resume (copy of switch-mission/resume/Kunal_Kumawat_Resume.pdf); null hides the button. */
   resumeUrl: "/resume.pdf" as string | null,
   available: "Open to full-stack + AI roles",
@@ -177,9 +177,9 @@ export const sideProjects: { title: string; note: string; stack: string; url?: s
   },
   {
     title: "Stock Assist",
-    note: "A PWA that reads Nifty 100 stocks with technical indicators (RSI, MACD, ADX, VWAP) and two LLMs side by side, Groq and Gemini.",
-    stack: "React · Node.js · Groq · Gemini",
-    url: "https://stock-assist-web.vercel.app",
+    note: "Indian-equities research in TypeScript: a survivorship-free NSE momentum backtest (2004–2026) with real costs and tax, plus a technical-analysis PWA comparing Groq and Gemini side by side.",
+    stack: "TypeScript · React · Node.js · Groq · Gemini",
+    url: "https://github.com/kunnu223/stock-assist-nse",
   },
 ];
 
