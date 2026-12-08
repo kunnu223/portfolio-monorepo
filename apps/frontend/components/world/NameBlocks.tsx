@@ -7,7 +7,10 @@ import type { Fonts } from "./kit";
 import { FACE, NAME_POS, NAME_WIDTH, UP } from "./layout";
 import { game } from "./state";
 
-const GRADIENT = ["#ff6a3d", "#fa5785", "#8a7cff"].map((c) => new THREE.Color(c));
+/** near-black blocks, like the tags and panels; at night they light up white */
+const FRONT = new THREE.Color("#1d1d24");
+const LAYERS = 3;
+const STEP = 8;
 
 function sampleText(lines: string[], font: string) {
   const W = 1000;
@@ -20,11 +23,13 @@ function sampleText(lines: string[], font: string) {
   ctx.fillStyle = "#fff";
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
-  ctx.font = `800 160px ${font}`;
-  ctx.letterSpacing = "6px";
+  ctx.font = `800 158px ${font}`;
+  ctx.letterSpacing = "8px";
+  // kerned pairs like "AW" would merge into one lump of blocks
+  ctx.fontKerning = "none";
   lines.forEach((line, i) => ctx.fillText(line, W / 2, 190 * i + 98));
   const data = ctx.getImageData(0, 0, W, H).data;
-  const step = 12;
+  const step = STEP;
   const cells: [number, number][] = [];
   let minX = Infinity;
   let maxX = -Infinity;
@@ -59,7 +64,7 @@ export function NameBlocks({ fonts }: { fonts: Fonts }) {
   const done = useRef(false);
 
   const data = useMemo(() => {
-    const { cells, cols } = sampleText(["KUNAL", "KUMAWAT"], fonts.sans);
+    const { cells, cols, rows } = sampleText(["KUNAL", "KUMAWAT"], fonts.sans);
     const cube = NAME_WIDTH / cols;
     const items: { x: number; y: number; z: number; delay: number; drop: number }[] = [];
     const colors: THREE.Color[] = [];
@@ -69,36 +74,28 @@ export function NameBlocks({ fonts }: { fonts: Fonts }) {
       return seed / 2147483647;
     };
     for (const [cx, cy] of cells) {
-      for (let layer = 0; layer < 2; layer++) {
+      for (let layer = 0; layer < LAYERS; layer++) {
         const x = (cx - (cols - 1) / 2) * cube;
         items.push({
           x,
           y: cy * cube + cube / 2,
           z: -layer * cube,
-          delay: (cx / cols) * 0.7 + (1 - cy / 30) * 0.3 + rand() * 0.3,
+          delay: (cx / cols) * 0.7 + (1 - cy / rows) * 0.3 + rand() * 0.3,
           drop: 6 + rand() * 6,
         });
-        const t = Math.min(1, Math.max(0, cx / cols + (cy / 30 - 0.5) * 0.25));
-        const k = t * (GRADIENT.length - 1);
-        const i = Math.min(GRADIENT.length - 2, Math.floor(k));
-        const col = GRADIENT[i].clone().lerp(GRADIENT[i + 1], k - i);
-        col.offsetHSL(0, 0, (rand() - 0.5) * 0.06 - layer * 0.08);
+        const col = FRONT.clone();
+        col.offsetHSL(0, 0, -layer * 0.02);
         colors.push(col);
       }
     }
-    const geo = new THREE.BoxGeometry(cube * 0.94, cube * 0.94, cube * 0.94);
-    // at night each block glows softly in its own colour
-    const material = new THREE.MeshStandardMaterial({ roughness: 0.55, emissive: "#ffffff", emissiveIntensity: 0 });
-    material.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\n#ifdef USE_COLOR\n  totalEmissiveRadiance *= vColor.rgb;\n#endif",
-      );
-    };
+    const geo = new THREE.BoxGeometry(cube, cube, cube);
+    // the glow is for the night, when dark letters would disappear
+    const material = new THREE.MeshStandardMaterial({ roughness: 0.5, emissive: "#fff6e6", emissiveIntensity: 0 });
     const inst = new THREE.InstancedMesh(geo, material, items.length);
     colors.forEach((c, i) => inst.setColorAt(i, c));
     inst.castShadow = true;
-    inst.receiveShadow = true;
+    // no shadows on the letters themselves: at this block size they show up as dark seams
+    inst.receiveShadow = false;
     return { items, inst, cube };
   }, [fonts.sans]);
 
@@ -107,7 +104,7 @@ export function NameBlocks({ fonts }: { fonts: Fonts }) {
   useFrame((state) => {
     const m = mesh.current;
     if (!m) return;
-    (m.material as THREE.MeshStandardMaterial).emissiveIntensity = game.nightT * 0.45;
+    (m.material as THREE.MeshStandardMaterial).emissiveIntensity = game.nightT * 0.85;
     if (done.current) return;
     if (start.current === null) start.current = state.clock.elapsedTime + 0.3;
     const t = state.clock.elapsedTime - start.current;

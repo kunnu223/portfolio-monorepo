@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#9fd3db]">
       <h1 className="sr-only">
-        {site.name}, full-stack engineer who builds AI agents that ship to production
+        {site.name}, full-stack engineer who builds things that fix real problems
       </h1>
       <p className="sr-only">
         {hero.intro} This page is a small island you can drive around. Every place on it opens part of my

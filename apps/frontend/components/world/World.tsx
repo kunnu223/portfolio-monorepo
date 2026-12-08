@@ -75,6 +75,7 @@ function CameraRig() {
   const { camera, size } = useThree();
   const target = useRef(new THREE.Vector3(game.car.x, 0, game.car.z));
   const intro = useRef(0);
+  const glide = useRef<{ fx: number; fz: number; t: number; dur: number } | null>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 20);
@@ -83,8 +84,23 @@ function CameraRig() {
     const tx = c.x + c.vx * lead;
     const tz = c.z + c.vz * lead;
     if (game.snapCamera) {
-      target.current.set(tx, 0, tz);
       game.snapCamera = false;
+      // after a jump the view glides over to the new spot, like a smooth scroll
+      const d = Math.hypot(tx - target.current.x, tz - target.current.z);
+      if (game.reducedMotion || !game.ready || d < 0.5) {
+        glide.current = null;
+        target.current.set(tx, 0, tz);
+      } else {
+        glide.current = { fx: target.current.x, fz: target.current.z, t: 0, dur: THREE.MathUtils.clamp(0.5 + d / 55, 0.6, 1.2) };
+      }
+    }
+    const g = glide.current;
+    if (g) {
+      g.t = Math.min(1, g.t + dt / g.dur);
+      const e = g.t < 0.5 ? 4 * g.t ** 3 : 1 - (-2 * g.t + 2) ** 3 / 2;
+      target.current.x = THREE.MathUtils.lerp(g.fx, tx, e);
+      target.current.z = THREE.MathUtils.lerp(g.fz, tz, e);
+      if (g.t >= 1) glide.current = null;
     } else {
       target.current.x = THREE.MathUtils.damp(target.current.x, tx, 4, dt);
       target.current.z = THREE.MathUtils.damp(target.current.z, tz, 4, dt);
@@ -321,37 +337,74 @@ const chevron = (() => {
   return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2).rotateY(Math.PI);
 })();
 
-const guideMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+const GUIDE_N = 3;
+const GUIDE_GAP = 0.85;
+const guideMats = Array.from(
+  { length: GUIDE_N },
+  () => new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+);
 const guideColor = new THREE.Color();
+const turnTo = (from: number, to: number, k: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 
-/** Chevrons on the ground in front of the robot, pointing the way to go next. */
+/**
+ * Chevrons on the ground in front of the robot, pointing the way to go next.
+ * They flow forward in a loop; each one fades in near the robot and out at the far end,
+ * so the loop has no visible jump. The direction turns with a short ease.
+ */
 function GuideArrow() {
   const group = useRef<THREE.Group>(null);
-  const material = guideMat;
-  const color = guideColor;
-  useFrame((state, delta) => {
+  const marks = useRef<(THREE.Mesh | null)[]>([]);
+  const st = useRef({ fade: 0, ang: 0, flow: 0 });
+  useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
     const dt = Math.min(delta, 1 / 20);
+    const s = st.current;
     const target = nextTarget();
     const c = game.car;
     const reading = game.zone !== null && game.zone !== "start";
     const d = target ? Math.hypot(target.at.x - c.x, target.at.z - c.z) : 0;
     const show = game.ready && !!target && !reading && d > 3.5;
-    material.opacity = THREE.MathUtils.damp(material.opacity, show ? 0.85 : 0, 6, dt);
-    g.visible = material.opacity > 0.01;
-    if (!target || !g.visible) return;
-    color.set(target.color);
-    material.color.lerp(color, Math.min(1, dt * 6));
-    const ang = Math.atan2(target.at.x - c.x, target.at.z - c.z);
-    const pulse = game.reducedMotion ? 0 : ((state.clock.elapsedTime * 1.6) % 1) * 0.5;
-    g.position.set(c.x + Math.sin(ang) * (2.3 + pulse), 0.2, c.z + Math.cos(ang) * (2.3 + pulse));
-    g.rotation.y = ang;
+    const was = s.fade > 0.01;
+    s.fade = THREE.MathUtils.damp(s.fade, show ? 1 : 0, 5, dt);
+    g.visible = s.fade > 0.01;
+    if (target) {
+      const want = Math.atan2(target.at.x - c.x, target.at.z - c.z);
+      // start already pointing the right way; after that, turn smoothly
+      s.ang = was ? turnTo(s.ang, want, 1 - Math.exp(-7 * dt)) : want;
+      guideColor.set(target.color);
+    }
+    if (!g.visible) {
+      guideMats.forEach((m) => (m.opacity = 0));
+      return;
+    }
+    s.flow = game.reducedMotion ? 0.5 : (s.flow + dt * 0.5) % 1;
+    g.position.set(c.x + Math.sin(s.ang) * 1.7, 0.2, c.z + Math.cos(s.ang) * 1.7);
+    g.rotation.y = s.ang;
+    for (let i = 0; i < GUIDE_N; i++) {
+      const u = (i + s.flow) / GUIDE_N;
+      const m = guideMats[i];
+      m.color.lerp(guideColor, Math.min(1, dt * 6));
+      m.opacity = s.fade * 0.9 * Math.sin(Math.PI * u) ** 1.4;
+      const mesh = marks.current[i];
+      if (mesh) {
+        mesh.position.z = u * GUIDE_N * GUIDE_GAP;
+        mesh.scale.setScalar(1.2 - u * 0.3);
+      }
+    }
   });
   return (
     <group ref={group} visible={false}>
-      <mesh geometry={chevron} material={material} scale={1.2} />
-      <mesh geometry={chevron} material={material} position={[0, 0, -0.75]} scale={0.95} />
+      {guideMats.map((m, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            marks.current[i] = el;
+          }}
+          geometry={chevron}
+          material={m}
+        />
+      ))}
     </group>
   );
 }
