@@ -19,6 +19,10 @@ export const site = {
   available: "Open to full-stack + AI roles",
   relocate: "open to relocating",
   url: "https://kunalkumawat.vercel.app",
+  /** The code from Google Search Console's "HTML tag" check; null leaves the tag out. */
+  googleVerification: null as string | null,
+  /** A real photo of me in /public (e.g. "/kunal-kumawat.jpg"), so image search shows the right person; null leaves it out. */
+  photo: null as string | null,
 };
 
 export const hero = {
@@ -101,6 +105,8 @@ export type Work = {
   year: string;
   problem: string;
   built: string[];
+  /** the path a request takes, in order; only steps already named in `built` */
+  flow: string[];
   stack: string[];
   visual: "agents" | "billing" | "integrations" | "admin";
 };
@@ -119,6 +125,7 @@ export const work: Work[] = [
       "Portfolio Insights (market analysis): compares a seller's products with their category.",
     ],
     stack: ["Next.js", "Vercel AI SDK", "Cloudflare Workers", "OpenAI", "Anthropic", "Gemini"],
+    flow: ["Listing", "Marketplace checks", "Score", "LLM rewrite", "Code checks", "Final copy"],
     visual: "agents",
   },
   {
@@ -134,6 +141,7 @@ export const work: Work[] = [
       "An AI-credit wallet charges every agent run and refunds the failed ones.",
     ],
     stack: ["NestJS", "Microservices", "Kafka", "Razorpay"],
+    flow: ["Razorpay webhook", "Kafka, keyed by subscription", "One DB transaction", "Subscription state"],
     visual: "billing",
   },
   {
@@ -149,6 +157,7 @@ export const work: Work[] = [
       "20+ reusable React / Next.js components for ordering systems and admin dashboards.",
     ],
     stack: ["Node.js", "TypeScript", "React", "Next.js", "Webhooks"],
+    flow: ["Order request", "Idempotency key", "Payment · POS · loyalty", "Webhook", "Reconciliation"],
     visual: "integrations",
   },
   {
@@ -164,6 +173,7 @@ export const work: Work[] = [
       "MongoDB-backed services, tuned with aggregation pipelines and compound indexes.",
     ],
     stack: ["Node.js", "TypeScript", "JWT", "RBAC", "MongoDB"],
+    flow: ["Request", "JWT auth", "Input validation", "Role check", "MongoDB"],
     visual: "admin",
   },
 ];
