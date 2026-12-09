@@ -9,8 +9,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 // headings: a friendly grotesque with optical sizes, so big titles stay crisp
 const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz"] });
 
-const title = `${site.name} · Full-stack engineer building AI agents`;
-const description = `${site.name} is a full-stack engineer in ${site.location}. Portfolio of ${site.name}: AI agents live in production, payment and restaurant systems, and Candor, his own app on Google Play.`;
+// the city is in the title on purpose: other developers share this name in other cities
+const title = `${site.name} · Full-stack engineer in ${site.location.split(",")[0]}, building AI agents`;
+const description = `${site.name} is a full-stack engineer in ${site.location}, earlier at ${experience[1].company}. Portfolio of ${site.name}: AI agents live in production, payment and restaurant systems, and Candor, his own app on Google Play.`;
 // the searches this page should answer; the name comes first in each
 const keywords = [
   site.name,
@@ -19,6 +20,7 @@ const keywords = [
   `${site.name} full-stack engineer`,
   `${site.name} software engineer`,
   `${site.name} ${site.location.split(",")[0]}`,
+  `${site.name} ${experience[1].company}`,
   `${site.name} AI agents`,
   `${site.name} Candor app`,
   "kunnu223",
